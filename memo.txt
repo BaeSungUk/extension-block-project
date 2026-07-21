@@ -1,0 +1,6 @@
+express  : API 서버
+cors     : React 서버의 요청 허용
+dotenv   : .env 환경변수 사용
+mysql2   : Node.js와 MySQL 연결
+nodemon  : 코드 변경 시 서버 자동 재실행
+
