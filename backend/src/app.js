@@ -13,11 +13,22 @@ dotenv.config()
 
 const app = express()
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean)
+
 app.use(
     cors({
-        origin:
-            process.env.CLIENT_ORIGIN ||
-            "http://localhost:5173",
+        origin(origin, callback) {
+            // Postman, 서버 간 요청처럼 origin이 없는 경우 허용
+            if (!origin || allowedOrigins.includes(origin)) {
+                callback(null, true)
+                return
+            }
+
+            callback(new Error("허용되지 않은 요청 주소입니다."))
+        },
 
         methods: [
             "GET",

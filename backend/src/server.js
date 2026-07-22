@@ -15,7 +15,7 @@ async function startServer() {
     try {
         await checkDatabaseConnection()
 
-        app.listen(PORT, () => {
+        app.listen(PORT,  "0.0.0.0", () => {
             console.log(
                 `서버 실행 중: http://localhost:${PORT}`
             )

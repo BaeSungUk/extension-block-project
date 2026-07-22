@@ -1,6 +1,31 @@
-**/node_modules/
-**/.env
-**/dist/
+# dependencies
+node_modules/
+frontend/node_modules/
+backend/node_modules/
 
+# build
+frontend/dist/
+dist/
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# uploaded temporary files
+backend/uploads/
+uploads/
+
+# editor
+.vscode/
+.idea/
+
+# operating system
 .DS_Store
 Thumbs.db
+
+# Railway

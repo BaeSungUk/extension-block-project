@@ -3,9 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --test"
+    "dev": "node --watch src/server.js"
   },
   "keywords": [],
   "author": "",
