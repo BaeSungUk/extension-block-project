@@ -15,9 +15,9 @@ async function request(url, options = {}) {
                     isFormData
                         ? {}
                         : {
-                              "Content-Type":
-                                  "application/json",
-                          }
+                            "Content-Type":
+                                "application/json",
+                        }
                 ),
                 ...options.headers,
             },
@@ -41,7 +41,7 @@ async function request(url, options = {}) {
     if (!response.ok) {
         throw new Error(
             data?.message ||
-                "서버 요청 처리 중 오류가 발생했습니다."
+            "서버 요청 처리 중 오류가 발생했습니다."
         )
     }
 

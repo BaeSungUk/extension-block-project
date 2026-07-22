@@ -1,5 +1,5 @@
 import FileUploadTest from "./components/FileUploadTest.jsx"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import "./App.css"
 import {
   getExtensions,
@@ -21,6 +21,7 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
 
+  const customExtensionRefs = useRef(new Map())
   /*
    * 입력값 정규화
    * " SH " → "sh"
@@ -109,7 +110,7 @@ function App() {
         )
       )
 
-      setErrorMessage(error.message)
+      alert(error.message)
     }
   }
 
@@ -156,12 +157,12 @@ function App() {
     const { extension, error } = validateCustomExtension(extensionInput)
 
     if (error) {
-      setErrorMessage(error)
+      alert(error)
       return
     }
 
     if (customExtensions.length >= customLimit) {
-      setErrorMessage(
+      alert(
         `커스텀 확장자는 최대 ${customLimit}개까지 추가할 수 있습니다.`
       )
       return
@@ -184,7 +185,7 @@ function App() {
        * 중복 여부의 최종 판단은
        * Express 백엔드가 담당합니다.
        */
-      setErrorMessage(error.message)
+      alert(error.message)
     } finally {
       setIsSubmitting(false)
     }
@@ -213,7 +214,7 @@ function App() {
       )
       return true
     } catch (error) {
-      setErrorMessage(error.message)
+      alert(error.message)
       return false
     } finally {
       setDeletingId(null)
@@ -224,7 +225,7 @@ function App() {
     const { extension, error } = validateCustomExtension(extensionInput)
 
     if (error) {
-      setErrorMessage(error)
+      alert(error)
       return
     }
 
@@ -233,7 +234,7 @@ function App() {
     )
 
     if (!targetExtension) {
-      setErrorMessage(
+      alert(
         `.${extension} 확장자는 커스텀 목록에 없습니다.`
       )
       return
@@ -252,6 +253,36 @@ function App() {
   const normalizedExtensionInput = normalizeExtension(extensionInput)
   const normalizedInputLength = normalizedExtensionInput.length
   const isCustomLimitReached = customExtensions.length >= customLimit
+
+  const matchingCustomExtension = customExtensions.find(
+    (item) =>
+      item.extension.trim().toLowerCase() ===
+      normalizedExtensionInput
+  )
+
+  const matchingCustomExtensionId =
+    matchingCustomExtension?.id ?? null
+
+  /*
+   * 입력한 확장자가 목록에 있으면
+   * 해당 확장자가 보이는 위치로 자동 이동합니다.
+   */
+  useEffect(() => {
+    if (matchingCustomExtensionId === null) {
+      return
+    }
+
+    const matchingElement =
+      customExtensionRefs.current.get(
+        matchingCustomExtensionId
+      )
+
+    matchingElement?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    })
+  }, [matchingCustomExtensionId])
 
   if (isLoading) {
     return (
@@ -386,32 +417,44 @@ function App() {
                 </p>
               ) : (
                 <ul className="custom-extension-list">
-                  {customExtensions.map((item) => (
-                    <li
-                      className="extension-chip"
-                      key={item.id}
-                    >
-                      <span>{item.extension}</span>
+                  {customExtensions.map((item) => {
+                    const isInputMatch =
+                      matchingCustomExtensionId === item.id
 
-                      <button
-                        type="button"
-                        className="delete-button"
-                        disabled={
-                          deletingId === item.id
-                        }
-                        onClick={() =>
-                          handleDeleteCustomExtension(
-                            item.id
-                          )
-                        }
-                        aria-label={`${item.extension} 확장자 삭제`}
+                    return (
+                      <li
+                        key={item.id}
+                        ref={(element) => {
+                          if (element) {
+                            customExtensionRefs.current.set(
+                              item.id,
+                              element
+                            )
+                          } else {
+                            customExtensionRefs.current.delete(
+                              item.id
+                            )
+                          }
+                        }}
+                        className={`extension-chip ${isInputMatch ? "input-match" : ""
+                          }`}
                       >
-                        {deletingId === item.id
-                          ? "…"
-                          : "×"}
-                      </button>
-                    </li>
-                  ))}
+                        <span>{item.extension}</span>
+
+                        <button
+                          type="button"
+                          className="delete-button"
+                          disabled={deletingId === item.id}
+                          onClick={() =>
+                            handleDeleteCustomExtension(item.id)
+                          }
+                          aria-label={`${item.extension} 확장자 삭제`}
+                        >
+                          {deletingId === item.id ? "…" : "×"}
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
